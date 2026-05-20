@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Project Finance — Programa de Asignatura · EAFIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --rb-900:#0E2742;
+    --rb-800:#143352;
+    --rb-700:#1A3A5C;
+    --rb-600:#234E78;
+    --rb-500:#2E6DA4;
+    --rb-300:#7AA4CC;
+    --rb-100:#D6E3F0;
+    --rb-50:#EBF2FA;
+    --gray-900:#1A2230;
+    --gray-700:#3F4A5C;
+    --gray-500:#6B7588;
+    --gray-300:#C9CFD8;
+    --gray-200:#E2E6EC;
+    --gray-100:#F0F2F6;
+    --white:#FFFFFF;
+    --accent:#2E5BD8;
+    --accent-soft:#9DB4F0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#0a0a0a;font-family:'Inter',Helvetica,Arial,sans-serif;color:var(--gray-900);overflow-x:hidden;}
+
+  .stage-wrapper{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+  .stage{width:1920px;height:1080px;position:relative;transform-origin:center center;flex-shrink:0;}
+  .slide{position:absolute;inset:0;background:var(--white);color:var(--gray-900);overflow:hidden;font-size:34px;line-height:1.35;display:none;}
+  .slide.active{display:block;}
+
+  .t-eyebrow{font-size:24px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--rb-700);}
+  .t-eyebrow.on-dark{color:#9DB8D6;}
+  .t-eyebrow.gold{color:var(--accent);}
+  .t-title{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:88px;line-height:1.05;letter-spacing:-.01em;color:var(--gray-900);}
+  .t-h1{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:60px;line-height:1.1;letter-spacing:-.01em;color:var(--gray-900);}
+  .t-h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:48px;line-height:1.15;color:var(--gray-900);}
+  .t-sub{font-size:28px;line-height:1.4;color:var(--gray-700);font-weight:400;}
+  .t-body{font-size:26px;line-height:1.5;color:var(--gray-700);}
+  .t-small{font-size:22px;line-height:1.45;color:var(--gray-500);}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;}
+
+  .frame{width:100%;height:100%;padding:96px 120px 80px;display:flex;flex-direction:column;position:relative;}
+  .frame.dark{background:var(--rb-700);color:#fff;}
+  .frame.dark .t-title,.frame.dark .t-h1,.frame.dark .t-h2{color:#fff;}
+  .frame.dark .t-sub,.frame.dark .t-body{color:#C2D2E6;}
+  .frame.dark .t-small{color:#8FA1BB;}
+  .frame.tinted{background:var(--rb-50);}
+
+  .runner{position:absolute;top:42px;left:120px;right:120px;display:flex;justify-content:space-between;align-items:center;font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray-500);font-weight:500;}
+  .frame.dark .runner{color:#8FA1BB;}
+  .runner .dot{width:8px;height:8px;background:var(--accent);display:inline-block;border-radius:50%;margin-right:14px;vertical-align:middle;}
+  .runner .logo-slot{display:flex;gap:10px;align-items:center;font-size:14px;letter-spacing:.14em;color:var(--gray-500);font-weight:600;}
+  .runner .logo-slot .lg{border:1px dashed var(--gray-300);padding:6px 12px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gray-500);}
+  .frame.dark .runner .logo-slot .lg{border-color:rgba(255,255,255,.25);color:#9DB8D6;}
+
+  .foot{position:absolute;bottom:36px;left:120px;right:120px;display:flex;justify-content:space-between;align-items:center;font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-500);font-weight:500;}
+  .frame.dark .foot{color:#8FA1BB;}
+
+  .cover{background:var(--rb-700);color:#fff;padding:0;position:relative;overflow:hidden;width:100%;height:100%;}
+  .cover .bg{position:absolute;inset:0;background:radial-gradient(1200px 700px at 80% 20%,rgba(46,109,164,.45),transparent 60%),radial-gradient(900px 600px at 10% 90%,rgba(20,51,82,.7),transparent 70%),linear-gradient(180deg,#143352 0%,#1A3A5C 60%,#0E2742 100%);}
+  .cover .grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px);background-size:120px 120px;mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 80%,transparent 100%);}
+  .cover .gold-shape{position:absolute;right:-160px;top:-160px;width:780px;height:780px;border:2px solid var(--accent);transform:rotate(45deg);opacity:.55;}
+  .cover .gold-shape.s2{width:520px;height:520px;right:80px;top:80px;border-color:var(--accent-soft);opacity:.3;}
+  .cover .inner{position:relative;z-index:2;padding:120px;height:100%;display:flex;flex-direction:column;justify-content:space-between;}
+
+  .divider{background:var(--rb-700);}
+  .divider .num{font-family:'Fraunces',serif;font-size:200px;line-height:1;color:var(--accent);font-weight:400;letter-spacing:-.03em;margin-bottom:8px;}
+  .divider .title{font-family:'Fraunces',serif;font-size:88px;line-height:1.05;color:#fff;font-weight:500;max-width:1500px;}
+  .divider .lead{font-size:28px;color:#9DB8D6;max-width:1100px;margin-top:32px;line-height:1.45;}
+  .divider .geom{position:absolute;right:120px;bottom:160px;width:240px;height:240px;border:2px solid var(--accent);transform:rotate(45deg);opacity:.7;}
+  .divider .geom::after{content:"";position:absolute;inset:30px;border:2px solid var(--accent-soft);opacity:.5;}
+
+  .pill{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;background:var(--rb-100);color:var(--rb-700);font-size:18px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+  .frame.dark .pill{background:rgba(255,255,255,.10);color:#C2D2E6;}
+  .pill.gold{background:rgba(46,91,216,.12);color:var(--accent);}
+
+  .card{background:#fff;border:1px solid var(--gray-200);padding:32px 32px 28px;border-radius:4px;display:flex;flex-direction:column;gap:14px;}
+  .card.tinted{background:var(--rb-50);border-color:var(--rb-100);}
+  .card.dark{background:var(--rb-700);color:#fff;border-color:var(--rb-700);}
+  .card.dark h3{color:#fff;}
+  .card.dark p{color:#C2D2E6;}
+  .card.dark .num{color:var(--accent);}
+  .card .num{font-family:'Fraunces',serif;font-size:42px;color:var(--rb-700);font-weight:500;}
+  .card h3{font-family:'Fraunces',serif;font-size:32px;font-weight:500;margin:0;color:var(--gray-900);line-height:1.15;}
+  .card p{margin:0;font-size:22px;line-height:1.5;color:var(--gray-700);}
+  .card ul{margin:0;padding-left:22px;font-size:22px;line-height:1.5;color:var(--gray-700);}
+  .card ul li{margin-bottom:6px;}
+  .card.gold-accent{border-top:4px solid var(--accent);}
+
+  table.dt{width:100%;border-collapse:collapse;font-size:22px;}
+  table.dt th,table.dt td{text-align:left;padding:16px 18px;border-bottom:1px solid var(--gray-200);vertical-align:top;line-height:1.4;}
+  table.dt thead th{font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:#fff;font-weight:700;background:var(--rb-700);border-bottom:2px solid var(--accent);}
+  table.dt tbody tr:nth-child(even) td,table.dt tbody tr:nth-child(even) th{background:var(--rb-50);}
+  table.dt tbody th{font-weight:600;color:var(--gray-900);font-size:22px;width:280px;}
+
+  .bignum{font-family:'Fraunces',serif;font-size:200px;line-height:.9;color:var(--accent);font-weight:500;letter-spacing:-.03em;}
+
+  .cap{font-size:20px;color:var(--gray-500);font-style:italic;margin-top:12px;}
+
+  .mark-logo{display:inline-flex;align-items:center;gap:14px;font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600;}
+  .mark-logo .sq{width:28px;height:28px;background:var(--accent);display:inline-block;}
+
+  .prov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px;}
+  .prov{background:var(--rb-50);border:1px solid var(--rb-100);border-left:4px solid var(--accent);padding:28px 28px 24px;border-radius:4px;display:flex;flex-direction:column;gap:8px;}
+  .prov .pn{font-family:'Fraunces',serif;font-size:28px;color:var(--rb-700);font-weight:500;}
+  .prov .pl{font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+  .prov .desc{font-size:18px;color:var(--gray-700);line-height:1.4;}
+
+  .defbox{background:var(--rb-700);color:#fff;padding:64px 80px;border-radius:4px;border-left:6px solid var(--accent);margin:36px 0;}
+  .defbox .quote{font-family:'Fraunces',serif;font-size:44px;line-height:1.25;font-weight:400;font-style:italic;color:#fff;}
+  .defbox .quote .em{color:var(--accent-soft);font-style:normal;font-weight:500;}
+
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:32px;position:relative;}
+  .flow .step{padding:28px 24px;background:var(--rb-50);border-right:1px solid #fff;position:relative;display:flex;flex-direction:column;gap:8px;}
+  .flow .step:nth-child(1){background:#EBF2FA;}
+  .flow .step:nth-child(2){background:#D6E3F0;}
+  .flow .step:nth-child(3){background:#7AA4CC;color:#fff;}
+  .flow .step:nth-child(4){background:#2E6DA4;color:#fff;}
+  .flow .step:nth-child(5){background:#1A3A5C;color:#fff;}
+  .flow .step .num{font-family:'Fraunces',serif;font-size:36px;font-weight:500;}
+  .flow .step h4{font-family:'Fraunces',serif;font-size:24px;font-weight:500;margin:0;line-height:1.2;}
+  .flow .step .meta{font-size:16px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;opacity:.85;}
+  .flow .step .desc{font-size:18px;line-height:1.4;opacity:.95;}
+  .flow .step:nth-child(1) .num,.flow .step:nth-child(2) .num{color:var(--rb-700);}
+  .flow .step:nth-child(3) .num,.flow .step:nth-child(4) .num,.flow .step:nth-child(5) .num{color:var(--accent-soft);}
+
+  .lever{display:grid;grid-template-columns:1fr 100px 1fr;gap:24px;align-items:stretch;margin-top:32px;flex:1;}
+  .lever .pane{padding:36px;border-radius:4px;display:flex;flex-direction:column;gap:18px;}
+  .lever .pane.left{background:var(--rb-50);border:1px solid var(--rb-100);}
+  .lever .pane.right{background:var(--rb-700);color:#fff;border-top:4px solid var(--accent);}
+  .lever .pane h4{font-family:'Fraunces',serif;font-size:32px;margin:0;font-weight:500;}
+  .lever .pane.right h4{color:#fff;}
+  .lever .pane .row{display:flex;justify-content:space-between;border-bottom:1px solid var(--rb-100);padding:10px 0;font-size:20px;gap:16px;}
+  .lever .pane.right .row{border-bottom-color:rgba(255,255,255,.15);}
+  .lever .pane .row span:first-child{flex:1;}
+  .lever .pane .row span:last-child{font-weight:600;color:var(--rb-700);font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+  .lever .pane.right .row span:last-child{color:var(--accent-soft);}
+  .lever .pane .total{font-family:'Fraunces',serif;font-size:32px;color:var(--rb-700);font-weight:500;margin-top:8px;}
+  .lever .pane.right .total{color:var(--accent);}
+  .lever .arrow{display:flex;align-items:center;justify-content:center;color:var(--accent);font-family:'Fraunces',serif;font-size:80px;}
+
+  .closing-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;flex:1;align-items:start;margin-top:60px;}
+  .stripe{height:6px;width:80px;background:var(--accent);margin-bottom:18px;}
+
+  .click-zone{position:fixed;top:0;bottom:0;width:18%;z-index:50;cursor:pointer;background:transparent;transition:background .15s;}
+  .click-zone.left{left:0;}
+  .click-zone.right{right:0;}
+  .click-zone:hover{background:rgba(46,91,216,.04);}
+</style>
+</head>
+<body>
+<div class="click-zone left" id="zoneLeft"></div>
+<div class="click-zone right" id="zoneRight"></div>
+
+<div class="stage-wrapper">
+<div class="stage" id="stage">
+
+<!-- 1. PORTADA -->
+<section class="slide active" data-label="01 Portada">
+  <div class="cover">
+    <div class="bg"></div>
+    <div class="grid"></div>
+    <div class="gold-shape"></div>
+    <div class="gold-shape s2"></div>
+    <div class="inner">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <span class="mark-logo"><span class="sq"></span> EAFIT · Pregrado en Finanzas · 2026</span>
+        <div style="display:flex;gap:14px;">
+          <div style="border:1px dashed rgba(255,255,255,.35);padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#9DB8D6;letter-spacing:.1em;">[ LOGO · EAFIT ]</div>
+          <div style="border:1px dashed rgba(255,255,255,.35);padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#9DB8D6;letter-spacing:.1em;">[ ESCUELA · FEG ]</div>
+        </div>
+      </div>
+      <div>
+        <div class="stripe"></div>
+        <div class="t-eyebrow on-dark" style="margin-bottom:28px;color:var(--accent-soft);">Programa de Asignatura · Código FI</div>
+        <div class="t-title" style="font-size:128px;color:#fff;max-width:1600px;line-height:1;">Project Finance</div>
+        <div style="font-family:'Fraunces',serif;font-size:48px;color:#C2D2E6;margin-top:24px;font-style:italic;font-weight:400;">Financiación Estructurada de Proyectos</div>
+        <div style="margin-top:48px;display:flex;gap:64px;font-size:22px;color:#9DB8D6;letter-spacing:.06em;">
+          <div><div style="font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:6px;">Créditos</div><div style="font-family:'JetBrains Mono',monospace;font-size:36px;color:#fff;">3</div></div>
+          <div><div style="font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:6px;">Horas semanales</div><div style="font-family:'JetBrains Mono',monospace;font-size:36px;color:#fff;">3</div></div>
+          <div><div style="font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:6px;">Horas semestrales</div><div style="font-family:'JetBrains Mono',monospace;font-size:36px;color:#fff;">48</div></div>
+          <div style="display:flex;flex-direction:column;"><div style="font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:6px;">Prerrequisito</div><div style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#fff;line-height:1;padding-top:14px;">Finanzas Corporativas</div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;color:#9DB8D6;font-size:18px;letter-spacing:.12em;text-transform:uppercase;">
+        <div>
+          <div style="font-size:14px;color:var(--accent-soft);margin-bottom:6px;">Profesor</div>
+          <div style="font-family:'Fraunces',serif;font-size:26px;color:#fff;font-style:normal;">Diego A. Restrepo-Tobón</div>
+          <div style="font-size:16px;margin-top:4px;color:#9DB8D6;">Escuela de Finanzas, Economía y Gobierno · Depto. Macroeconomía y Sistemas Financieros</div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:14px;">v1 · 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ÍNDICE -->
+<section class="slide" data-label="02 Índice">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Project Finance · Índice</span><span class="logo-slot"><span class="lg">EAFIT</span><span class="lg">FEG</span> · 02 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Mapa de la presentación</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1500px;">Lo que vamos a recorrer en este curso</div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:24px;align-items:stretch;margin-top:40px;">
+      <div class="card tinted gold-accent" style="padding:24px 24px 22px;gap:10px;"><div class="num" style="font-size:36px;">01</div><h3 style="font-size:26px;">¿Por qué este curso?</h3><p style="font-size:19px;">Relevancia del Project Finance en infraestructura y desarrollo.</p></div>
+      <div class="card tinted gold-accent" style="padding:24px 24px 22px;gap:10px;"><div class="num" style="font-size:36px;">02</div><h3 style="font-size:26px;">Ficha técnica</h3><p style="font-size:19px;">Identificación, créditos, prerrequisitos y características del curso.</p></div>
+      <div class="card tinted gold-accent" style="padding:24px 24px 22px;gap:10px;"><div class="num" style="font-size:36px;">03</div><h3 style="font-size:26px;">Competencias y resultados</h3><p style="font-size:19px;">Qué van a saber hacer al terminar el semestre.</p></div>
+      <div class="card tinted gold-accent" style="padding:24px 24px 22px;gap:10px;"><div class="num" style="font-size:36px;">04</div><h3 style="font-size:26px;">Cinco unidades</h3><p style="font-size:19px;">Recorrido por los contenidos: del concepto al modelo financiero.</p></div>
+      <div class="card tinted gold-accent" style="padding:24px 24px 22px;gap:10px;"><div class="num" style="font-size:36px;">05</div><h3 style="font-size:26px;">Metodología</h3><p style="font-size:19px;">Clases, talleres, casos Harvard y laboratorio en Excel.</p></div>
+      <div class="card tinted gold-accent" style="padding:24px 24px 22px;gap:10px;"><div class="num" style="font-size:36px;">06</div><h3 style="font-size:26px;">Evaluación</h3><p style="font-size:19px;">Cuatro casos integradores · 25% cada uno · sin examen final.</p></div>
+      <div class="card tinted gold-accent" style="padding:24px 24px 22px;gap:10px;grid-column:span 2;"><div class="num" style="font-size:36px;">07</div><h3 style="font-size:26px;">Bibliografía y recursos</h3><p style="font-size:19px;">Gatti, Finnerty, Bodmer · Bloomberg · BVC · casos Harvard · plataformas digitales.</p></div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>02 / 19</span></div>
+  </div>
+</section>
+
+<!-- 3. SECCIÓN 1 -->
+<section class="slide" data-label="03 Sección 01">
+  <div class="frame dark divider">
+    <div class="runner"><span><span class="dot"></span>Sección Uno</span><span>03 / 19</span></div>
+    <div class="geom"></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div class="num">01</div>
+      <div class="title">¿Por qué un curso<br/>de Project Finance?</div>
+      <div class="lead">Autopistas, aeropuertos, plantas de energía, sistemas de telecomunicaciones. Los grandes proyectos de infraestructura del siglo XXI ya no se financian con balance corporativo. Se estructuran como vehículos autónomos donde el flujo de caja del propio proyecto paga la deuda.</div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>03 / 19</span></div>
+  </div>
+</section>
+
+<!-- 4. JUSTIFICACIÓN -->
+<section class="slide" data-label="04 Justificación">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Sección 01 · Justificación</span><span>04 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Por qué importa</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">La metodología más usada para financiar infraestructura a nivel global</div>
+    <div style="flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:48px;margin-top:36px;align-items:stretch;">
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <p class="t-body" style="font-size:24px;line-height:1.5;">El Project Finance se ha convertido en la <strong>técnica dominante</strong> para estructurar y financiar proyectos de infraestructura — autopistas, centrales eléctricas, aeropuertos, sistemas de telecomunicaciones. Su diferencia es estructural: la financiación no se respalda en el balance del sponsor, sino en <strong>los flujos de caja proyectados del propio activo</strong>, blindados dentro de un Vehículo de Propósito Especial.</p>
+        <p class="t-body" style="font-size:24px;line-height:1.5;">Para un profesional en finanzas, dominar Project Finance significa entender cómo se asigna riesgo entre múltiples partes, cómo se construyen modelos financieros que soportan decisiones de billones de pesos, y cómo se diseña capital que maximiza valor en proyectos de larga duración con incertidumbre alta.</p>
+        <div class="defbox" style="padding:36px 44px;margin:8px 0 0;">
+          <div class="quote" style="font-size:30px;line-height:1.35;">No es un curso teórico. Es <span class="em">la mecánica concreta</span> con la que se decide cómo se construye un país.</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card tinted gold-accent"><span class="pill">Aplicación práctica</span><h3 style="font-size:26px;">Sectores donde encontrarán PF</h3><ul style="font-size:20px;"><li>Concesiones viales (4G, 5G en Colombia).</li><li>Generación eléctrica — térmica, hidráulica, eólica, solar.</li><li>Aeropuertos y puertos.</li><li>Telecomunicaciones y fibra óptica.</li><li>Agua potable y saneamiento.</li><li>Asociaciones Público-Privadas (APP).</li></ul></div>
+        <div class="card dark"><span class="pill" style="background:rgba(255,255,255,.10);color:#C2D2E6;">Lo que distingue al PF</span><h3 style="font-size:26px;color:#fff;">Recurso limitado al SPV</h3><p style="color:#C2D2E6;font-size:20px;">El acreedor no puede ir contra el patrimonio del sponsor. <strong style="color:#fff;">El proyecto se paga a sí mismo</strong> — o no se paga. Esto cambia por completo cómo se asignan los riesgos y cómo se modela el flujo de caja.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>04 / 19</span></div>
+  </div>
+</section>
+
+<!-- 5. OBJETIVO Y COMPETENCIAS -->
+<section class="slide" data-label="05 Objetivo y competencias">
+  <div class="frame tinted">
+    <div class="runner"><span><span class="dot"></span>Sección 01 · Objetivo</span><span>05 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Objetivo general</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Estructurar y evaluar proyectos de inversión en infraestructura</div>
+    <p class="t-body" style="font-size:24px;line-height:1.5;margin-top:24px;max-width:1700px;">Aplicar, a través de casos teórico-prácticos, conceptos específicos de la teoría financiera que permitan analizar — por medio de modelos financieros — diferentes estructuras de financiación y así determinar la estructura de capital apropiada y la rentabilidad de un proyecto.</p>
+    <div class="t-eyebrow" style="margin-top:48px;">Competencias genéricas que se fortalecen</div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:24px;align-items:stretch;">
+      <div class="card gold-accent" style="padding:24px;gap:10px;"><div class="num" style="font-size:32px;">01</div><h3 style="font-size:22px;">Razonamiento cuantitativo</h3><p style="font-size:17px;line-height:1.4;">Propone acciones basadas en análisis cuantitativo para resolver problemas económicos y financieros.</p></div>
+      <div class="card gold-accent" style="padding:24px;gap:10px;"><div class="num" style="font-size:32px;">02</div><h3 style="font-size:22px;">Pensamiento computacional</h3><p style="font-size:17px;line-height:1.4;">Desarrolla soluciones algorítmicas que pueden ejecutarse con herramientas computacionales.</p></div>
+      <div class="card gold-accent" style="padding:24px;gap:10px;"><div class="num" style="font-size:32px;">03</div><h3 style="font-size:22px;">Trabajo en equipo</h3><p style="font-size:17px;line-height:1.4;">Trabaja colaborativamente en soluciones innovadoras para transformar organizaciones.</p></div>
+      <div class="card gold-accent" style="padding:24px;gap:10px;"><div class="num" style="font-size:32px;">04</div><h3 style="font-size:22px;">Sostenibilidad</h3><p style="font-size:17px;line-height:1.4;">Plantea acciones transformativas a partir de los principios de sostenibilidad.</p></div>
+      <div class="card gold-accent" style="padding:24px;gap:10px;"><div class="num" style="font-size:32px;">05</div><h3 style="font-size:22px;">Acción comunicativa</h3><p style="font-size:17px;line-height:1.4;">Comunica ideas con claridad y persuasión en contextos académicos y profesionales.</p></div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>05 / 19</span></div>
+  </div>
+</section>
+
+<!-- 6. RESULTADOS DE APRENDIZAJE -->
+<section class="slide" data-label="06 Resultados de aprendizaje">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Sección 01 · Resultados de aprendizaje</span><span>06 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Lo que el estudiante sabrá hacer</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Seis resultados de aprendizaje del curso</div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:36px;align-items:stretch;">
+      <div class="card tinted gold-accent"><span class="pill">RA 01</span><h3 style="font-size:26px;">Contrasta PF vs. Corporate Finance</h3><p style="font-size:20px;">Evalúa la conveniencia de cada metodología en proyectos de infraestructura económica y social, públicos y privados, usando herramientas de <strong>value-for-money</strong>.</p></div>
+      <div class="card tinted gold-accent"><span class="pill">RA 02</span><h3 style="font-size:26px;">Evalúa instrumentos de financiación</h3><p style="font-size:20px;">Determina la conveniencia de cada instrumento disponible de acuerdo a las características económicas del proyecto y del mercado financiador potencial.</p></div>
+      <div class="card tinted gold-accent"><span class="pill">RA 03</span><h3 style="font-size:26px;">Esquematiza estructuras de PF</h3><p style="font-size:20px;">Aplica la arquitectura básica del Project Finance a proyectos de diferentes sectores económicos, <strong>incluyendo APP</strong>.</p></div>
+      <div class="card tinted gold-accent"><span class="pill">RA 04</span><h3 style="font-size:26px;">Construye modelos financieros en Excel</h3><p style="font-size:20px;">Levanta un modelo con todos sus componentes esenciales para valorar un PF — flujos de caja descontados, sensibilidad y escenarios.</p></div>
+      <div class="card tinted gold-accent"><span class="pill">RA 05</span><h3 style="font-size:26px;">Evalúa procesos de APP en Colombia</h3><p style="font-size:20px;">Domina el diseño, estructuración y evaluación de proyectos de infraestructura según la regulación colombiana de APP.</p></div>
+      <div class="card tinted gold-accent"><span class="pill">RA 06</span><h3 style="font-size:26px;">Identifica los riesgos críticos</h3><p style="font-size:20px;">Reconoce los principales riesgos económicos y financieros de la financiación de infraestructura pública y privada.</p></div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>06 / 19</span></div>
+  </div>
+</section>
+
+<!-- 7. SECCIÓN 2 -->
+<section class="slide" data-label="07 Sección 02">
+  <div class="frame dark divider">
+    <div class="runner"><span><span class="dot"></span>Sección Dos</span><span>07 / 19</span></div>
+    <div class="geom"></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div class="num">02</div>
+      <div class="title">Ficha técnica<br/>del curso.</div>
+      <div class="lead">Datos esenciales: identificación institucional, créditos, intensidad horaria, prerrequisitos y posición del curso dentro del Pregrado en Finanzas.</div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>07 / 19</span></div>
+  </div>
+</section>
+
+<!-- 8. FICHA TÉCNICA -->
+<section class="slide" data-label="08 Ficha técnica">
+  <div class="frame tinted">
+    <div class="runner"><span><span class="dot"></span>Sección 02 · Ficha</span><span>08 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Ficha técnica</div>
+    <div class="t-h1" style="margin-top:14px;">Datos esenciales de la asignatura</div>
+    <table class="dt" style="margin-top:32px;">
+      <thead><tr><th style="width:380px;padding:12px 18px;">Campo</th><th style="padding:12px 18px;">Valor</th></tr></thead>
+      <tbody style="font-size:20px;">
+        <tr><th style="padding:10px 18px;">Nombre del programa académico</th><td style="padding:10px 18px;">Financiación Estructurada de Proyectos — <em>Project Finance</em></td></tr>
+        <tr><th style="padding:10px 18px;">Escuela</th><td style="padding:10px 18px;">Escuela de Finanzas, Economía y Gobierno</td></tr>
+        <tr><th style="padding:10px 18px;">Departamento</th><td style="padding:10px 18px;">Macroeconomía y Sistemas Financieros</td></tr>
+        <tr><th style="padding:10px 18px;">Programa</th><td style="padding:10px 18px;">Pregrado en Finanzas</td></tr>
+        <tr><th style="padding:10px 18px;">Código EAFIT</th><td style="padding:10px 18px;"><span class="mono">FI</span></td></tr>
+        <tr><th style="padding:10px 18px;">Prerrequisito</th><td style="padding:10px 18px;"><strong>Finanzas Corporativas</strong></td></tr>
+        <tr><th style="padding:10px 18px;">Intensidad horaria</th><td style="padding:10px 18px;"><strong style="color:var(--accent);">3 horas</strong> semanales · <strong style="color:var(--accent);">48 horas</strong> semestrales</td></tr>
+        <tr><th style="padding:10px 18px;">Créditos</th><td style="padding:10px 18px;"><strong style="color:var(--accent);">3</strong></td></tr>
+        <tr><th style="padding:10px 18px;">Características</th><td style="padding:10px 18px;">No suficientable</td></tr>
+        <tr><th style="padding:10px 18px;">Responsable</th><td style="padding:10px 18px;">Diego A. Restrepo-Tobón</td></tr>
+      </tbody>
+    </table>
+    <p class="cap" style="margin-top:18px;margin-bottom:0;font-size:17px;">El curso ocupa una posición avanzada en el Pregrado en Finanzas: presupone dominio sólido de valoración corporativa, costo de capital y modelado básico en Excel adquiridos en Finanzas Corporativas.</p>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>08 / 19</span></div>
+  </div>
+</section>
+
+<!-- 9. SECCIÓN 3 -->
+<section class="slide" data-label="09 Sección 03">
+  <div class="frame dark divider">
+    <div class="runner"><span><span class="dot"></span>Sección Tres</span><span>09 / 19</span></div>
+    <div class="geom"></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div class="num">03</div>
+      <div class="title">Cinco unidades.<br/>De la teoría<br/><span style="color:var(--accent);">al modelo en Excel.</span></div>
+      <div class="lead">El curso recorre el concepto, el contexto regulatorio colombiano, la modelación financiera completa, la identificación de riesgos y los instrumentos disponibles. Cada unidad se construye sobre la anterior.</div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>09 / 19</span></div>
+  </div>
+</section>
+
+<!-- 10. MAPA DE UNIDADES -->
+<section class="slide" data-label="10 Mapa de unidades">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Sección 03 · Mapa</span><span>10 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Las cinco unidades</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Recorrido del semestre — 48 horas de contenido estructurado</div>
+    <p class="t-body" style="font-size:22px;margin-top:18px;max-width:1700px;">La intensidad horaria se concentra en la <strong>Unidad 3 (modelación financiera)</strong> — núcleo aplicado del curso donde el estudiante construye un modelo completo en Excel. Las demás unidades aportan el marco conceptual, regulatorio y de riesgo necesario para que la modelación sea rigurosa.</p>
+    <div class="flow" style="margin-top:40px;">
+      <div class="step">
+        <div class="meta">Unidad 01</div>
+        <div class="num">9h</div>
+        <h4>Introducción al Project Finance</h4>
+        <div class="desc">Concepto, SPV, participantes, comparación con Corporate Finance.</div>
+      </div>
+      <div class="step">
+        <div class="meta">Unidad 02</div>
+        <div class="num">6h</div>
+        <h4>APP en Colombia</h4>
+        <div class="desc">Marco regulatorio, ciclo de proyectos, buenas prácticas.</div>
+      </div>
+      <div class="step">
+        <div class="meta">Unidad 03 · Núcleo</div>
+        <div class="num">21h</div>
+        <h4>Modelación financiera en Excel</h4>
+        <div class="desc">Flujos de caja, deuda, ratios de cobertura, FCL@WACC vs. APV vs. FCA.</div>
+      </div>
+      <div class="step">
+        <div class="meta">Unidad 04</div>
+        <div class="num">6h</div>
+        <h4>Identificación de riesgos</h4>
+        <div class="desc">Construcción, operación, mercado, completion risk, fuerza mayor.</div>
+      </div>
+      <div class="step">
+        <div class="meta">Unidad 05</div>
+        <div class="num">6h</div>
+        <h4>Instrumentos de financiación</h4>
+        <div class="desc">Sindicados, fondos PE, project bonds, peajes sombra, IMG.</div>
+      </div>
+    </div>
+    <p class="cap" style="margin-top:24px;font-size:18px;">Distribución proporcional sobre el total de 48 horas semestrales. La Unidad 3 concentra el <strong>44%</strong> de la intensidad horaria — es el corazón aplicado del curso.</p>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>10 / 19</span></div>
+  </div>
+</section>
+
+<!-- 11. UNIDAD 1 -->
+<section class="slide" data-label="11 Unidad 1">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Sección 03 · Unidad 01</span><span>11 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Unidad 01 · 9 horas</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Introducción al Project Finance</div>
+    <p class="t-body" style="font-size:24px;margin-top:18px;max-width:1700px;"><strong>Objetivo:</strong> Identificar los principales elementos asociados a los proyectos financiados por medio de Project Finance.</p>
+    <div style="flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:36px;margin-top:32px;align-items:stretch;">
+      <div class="card tinted gold-accent">
+        <span class="pill">Contenidos</span>
+        <h3 style="font-size:28px;">Conceptos fundamentales</h3>
+        <ul style="font-size:20px;">
+          <li>¿Qué es el Project Finance? Características, sectores y etapas.</li>
+          <li>Ventajas y desventajas frente al financiamiento corporativo.</li>
+          <li>Diferencia entre Project Finance y Corporate Finance.</li>
+          <li>¿Por qué los inversionistas usan Project Finance?</li>
+          <li>El <strong>Vehículo de Propósito Especial (SPV)</strong> como pieza central.</li>
+          <li>El mercado del Project Finance en Colombia y a nivel global.</li>
+        </ul>
+      </div>
+      <div class="card dark">
+        <span class="pill" style="background:rgba(255,255,255,.10);color:#C2D2E6;">Participantes</span>
+        <h3 style="font-size:28px;color:#fff;">El ecosistema de un PF</h3>
+        <ul style="color:#C2D2E6;font-size:20px;">
+          <li><strong style="color:#fff;">Sponsors</strong> — aportan capital y promueven el proyecto.</li>
+          <li><strong style="color:#fff;">Financiadores</strong> — bancos comerciales, multilaterales, fondos.</li>
+          <li><strong style="color:#fff;">Estado</strong> — concedente, regulador o cofinanciador.</li>
+          <li><strong style="color:#fff;">Agencias calificadoras</strong> — evalúan riesgo crediticio del SPV.</li>
+          <li><strong style="color:#fff;">Banca de inversión</strong> — estructura financiera y due diligence.</li>
+          <li><strong style="color:#fff;">Constructoras</strong> — contrato EPC, riesgo de construcción.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cap" style="margin-top:18px;font-size:18px;"><strong>Bibliografía básica:</strong> Capítulos 1 y 2 de <em>Project Finance in Theory and Practice</em> · Stefano Gatti · Elsevier · 2.ª edición · 2012.</p>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>11 / 19</span></div>
+  </div>
+</section>
+
+<!-- 12. UNIDAD 2 -->
+<section class="slide" data-label="12 Unidad 2">
+  <div class="frame tinted">
+    <div class="runner"><span><span class="dot"></span>Sección 03 · Unidad 02</span><span>12 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Unidad 02 · 6 horas</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Asociaciones Público-Privadas en Colombia</div>
+    <p class="t-body" style="font-size:24px;margin-top:18px;max-width:1700px;"><strong>Objetivo:</strong> Proporcionar conocimientos teóricos y herramientas prácticas para el diseño y conducción de proyectos APP a lo largo de todo su ciclo, en el contexto regulatorio e institucional colombiano.</p>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:36px;align-items:stretch;">
+      <div class="card gold-accent" style="display:flex;flex-direction:column;">
+        <div class="num" style="font-size:36px;">01</div>
+        <h3 style="font-size:24px;">Estructuración</h3>
+        <p style="font-size:19px;">Identificación, perfilamiento y prefactibilidad del proyecto. Análisis de valor por el dinero.</p>
+      </div>
+      <div class="card gold-accent" style="display:flex;flex-direction:column;">
+        <div class="num" style="font-size:36px;">02</div>
+        <h3 style="font-size:24px;">Aprobación</h3>
+        <p style="font-size:19px;">Aval fiscal, CONFIS, vigencias futuras, registro en el Banco de Proyectos APP.</p>
+      </div>
+      <div class="card gold-accent" style="display:flex;flex-direction:column;">
+        <div class="num" style="font-size:36px;">03</div>
+        <h3 style="font-size:24px;">Contratación</h3>
+        <p style="font-size:19px;">Selección del concesionario, asignación de riesgos, esquema de pagos.</p>
+      </div>
+      <div class="card gold-accent" style="display:flex;flex-direction:column;">
+        <div class="num" style="font-size:36px;">04</div>
+        <h3 style="font-size:24px;">Gestión</h3>
+        <p style="font-size:19px;">Supervisión, hitos, ajustes contractuales y cierre del proyecto.</p>
+      </div>
+    </div>
+    <div class="defbox" style="padding:36px 44px;margin-top:32px;">
+      <div class="quote" style="font-size:28px;line-height:1.35;">Las APP son el mecanismo institucional que conecta el sector privado con la inversión pública. <span class="em">Sin entenderlas, no se entiende cómo se financia infraestructura en Colombia.</span></div>
+    </div>
+    <p class="cap" style="margin-top:18px;font-size:18px;"><strong>Bibliografía básica:</strong> Módulos 1 a 5 de <em>Asociaciones Público-Privadas en Colombia: Directrices para su implementación</em> · BID · 2019.</p>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>12 / 19</span></div>
+  </div>
+</section>
+
+<!-- 13. UNIDAD 3 - NÚCLEO -->
+<section class="slide" data-label="13 Unidad 3">
+  <div class="frame dark">
+    <div class="runner"><span><span class="dot"></span>Sección 03 · Unidad 03 · Núcleo del curso</span><span>13 / 19</span></div>
+    <div style="position:absolute;right:120px;top:160px;width:380px;height:380px;border:2px solid var(--accent);transform:rotate(45deg);opacity:.25;"></div>
+    <div style="position:absolute;right:200px;top:240px;width:220px;height:220px;border:2px solid var(--accent-soft);transform:rotate(45deg);opacity:.2;"></div>
+    <div class="t-eyebrow on-dark" style="margin-top:24px;color:var(--accent-soft);">Unidad 03 · 21 horas · Núcleo aplicado</div>
+    <div class="t-h1" style="margin-top:14px;color:#fff;max-width:1500px;">Modelación financiera de un Project Finance</div>
+    <p class="t-body" style="font-size:24px;color:#C2D2E6;max-width:1500px;margin-top:18px;line-height:1.5;"><strong style="color:#fff;">Objetivo:</strong> Estructurar un modelo financiero completo en Excel® que sirva de base para la evaluación financiera de un PF. Esta unidad ocupa <strong style="color:var(--accent-soft);">cerca de la mitad de las horas lectivas</strong> — es el corazón aplicado del curso.</p>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;align-items:stretch;">
+      <div style="background:rgba(255,255,255,.05);border-top:4px solid var(--accent);padding:28px 24px;display:flex;flex-direction:column;gap:12px;"><div style="font-family:'Fraunces',serif;font-size:48px;color:var(--accent);font-weight:500;line-height:1;">01</div><div style="font-family:'Fraunces',serif;font-size:24px;color:#fff;font-weight:500;line-height:1.2;">Flujos de caja del proyecto</div><p style="font-size:18px;color:#C2D2E6;line-height:1.45;margin:0;">Construcción y comportamiento en las diferentes etapas: construcción, ramp-up y operación estable.</p></div>
+      <div style="background:rgba(255,255,255,.05);border-top:4px solid var(--accent);padding:28px 24px;display:flex;flex-direction:column;gap:12px;"><div style="font-family:'Fraunces',serif;font-size:48px;color:var(--accent);font-weight:500;line-height:1;">02</div><div style="font-family:'Fraunces',serif;font-size:24px;color:#fff;font-weight:500;line-height:1.2;">Estructuración de la deuda</div><p style="font-size:18px;color:#C2D2E6;line-height:1.45;margin:0;">Senior, mezzanine, subordinada · cronograma de servicio · cláusulas de cash sweep.</p></div>
+      <div style="background:rgba(255,255,255,.05);border-top:4px solid var(--accent);padding:28px 24px;display:flex;flex-direction:column;gap:12px;"><div style="font-family:'Fraunces',serif;font-size:48px;color:var(--accent);font-weight:500;line-height:1;">03</div><div style="font-family:'Fraunces',serif;font-size:24px;color:#fff;font-weight:500;line-height:1.2;">Esquemas de financiamiento</div><p style="font-size:18px;color:#C2D2E6;line-height:1.45;margin:0;">Principales arquitecturas de capital y cómo la elección impacta el costo total del proyecto.</p></div>
+      <div style="background:rgba(255,255,255,.05);border-top:4px solid var(--accent);padding:28px 24px;display:flex;flex-direction:column;gap:12px;"><div style="font-family:'Fraunces',serif;font-size:48px;color:var(--accent);font-weight:500;line-height:1;">04</div><div style="font-family:'Fraunces',serif;font-size:24px;color:#fff;font-weight:500;line-height:1.2;">Ratios de cobertura</div><p style="font-size:18px;color:#C2D2E6;line-height:1.45;margin:0;"><span class="mono">DSCR</span> · <span class="mono">LLCR</span> · <span class="mono">PLCR</span> — los indicadores que pactan covenants con los financiadores.</p></div>
+      <div style="background:rgba(255,255,255,.05);border-top:4px solid var(--accent);padding:28px 24px;display:flex;flex-direction:column;gap:12px;"><div style="font-family:'Fraunces',serif;font-size:48px;color:var(--accent);font-weight:500;line-height:1;">05</div><div style="font-family:'Fraunces',serif;font-size:24px;color:#fff;font-weight:500;line-height:1.2;">Valoración: FCL@WACC, APV, FCA</div><p style="font-size:18px;color:#C2D2E6;line-height:1.45;margin:0;">Tres métodos · cuándo cada uno produce el mismo valor · cuándo no — y por qué.</p></div>
+      <div style="background:rgba(255,255,255,.05);border-top:4px solid var(--accent);padding:28px 24px;display:flex;flex-direction:column;gap:12px;"><div style="font-family:'Fraunces',serif;font-size:48px;color:var(--accent);font-weight:500;line-height:1;">06</div><div style="font-family:'Fraunces',serif;font-size:24px;color:#fff;font-weight:500;line-height:1.2;">Sensibilidad y escenarios</div><p style="font-size:18px;color:#C2D2E6;line-height:1.45;margin:0;">Stress testing del modelo: ¿qué pasa si la demanda cae 20%? ¿Si el WACC sube 200 pb?</p></div>
+    </div>
+    <p class="cap" style="margin-top:24px;font-size:18px;color:#9DB8D6;"><strong style="color:#fff;">Bibliografía:</strong> Cap. 10 de Bodmer · <em>Corporate and Project Finance Modeling</em> · Wiley · 2015 — Cap. 5 de Gatti · <em>PF in Theory and Practice</em> · 2012 — Navigator Project Finance, <em>Cash Sweep Analysis</em>.</p>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>13 / 19</span></div>
+  </div>
+</section>
+
+<!-- 14. UNIDADES 4 Y 5 -->
+<section class="slide" data-label="14 Unidades 4 y 5">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Sección 03 · Unidades 04 y 05</span><span>14 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Unidades 04 y 05 · 12 horas combinadas</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Riesgos e instrumentos de financiación</div>
+    <div class="lever">
+      <div class="pane left">
+        <span class="pill">Unidad 04 · 6 horas</span>
+        <h4>Identificación de riesgos</h4>
+        <p style="font-size:20px;color:var(--gray-700);margin:0;">Modelar y pronosticar la ocurrencia de eventos críticos que pueden comprometer la viabilidad financiera del proyecto.</p>
+        <div class="row"><span>Riesgo de construcción</span><span>EPC</span></div>
+        <div class="row"><span>Riesgo de operación</span><span>O&amp;M</span></div>
+        <div class="row"><span>Riesgo de mercado · demanda</span><span>Demand</span></div>
+        <div class="row"><span>Completion risk · presupuesto y tiempos</span><span>Cost / Time</span></div>
+        <div class="row"><span>Riesgos políticos y de fuerza mayor</span><span>Political</span></div>
+        <div class="row"><span>Riesgos financieros · tasa y cambiario</span><span>FX / Rate</span></div>
+        <div class="total" style="font-size:22px;margin-top:14px;color:var(--gray-700);font-family:'Inter',sans-serif;font-style:italic;">Bibliografía: Caps. 1 y 2 de Gatti · 2012.</div>
+      </div>
+      <div class="arrow">+</div>
+      <div class="pane right">
+        <span class="pill" style="background:rgba(255,255,255,.10);color:#C2D2E6;">Unidad 05 · 6 horas</span>
+        <h4>Instrumentos de financiación</h4>
+        <p style="font-size:20px;color:#C2D2E6;margin:0;">Caracterizar los principales instrumentos disponibles para PF en mercados emergentes y desarrollados.</p>
+        <div class="row"><span>Créditos sindicados</span><span>Syndicated</span></div>
+        <div class="row"><span>Fondos de capital privado</span><span>PE</span></div>
+        <div class="row"><span>Fondos de infraestructura</span><span>Infra</span></div>
+        <div class="row"><span>Financiamiento sostenible · verde</span><span>Green</span></div>
+        <div class="row"><span>Project Bonds</span><span>Bonds</span></div>
+        <div class="row"><span>Peajes sombra · IMG</span><span>Shadow / MRG</span></div>
+        <div class="total" style="font-size:22px;margin-top:14px;color:var(--accent-soft);font-family:'Inter',sans-serif;font-style:italic;">Bibliografía: Caps. 1 y 6 de Weber, Staub-Bisang &amp; Alfen · 2016.</div>
+      </div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>14 / 19</span></div>
+  </div>
+</section>
+
+<!-- 15. SECCIÓN 4 -->
+<section class="slide" data-label="15 Sección 04">
+  <div class="frame dark divider">
+    <div class="runner"><span><span class="dot"></span>Sección Cuatro</span><span>15 / 19</span></div>
+    <div class="geom"></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div class="num">04</div>
+      <div class="title">Metodología<br/>y evaluación.</div>
+      <div class="lead">Aprendizaje activo: exposición magistral, lecturas previas, casos Harvard, talleres en equipo y laboratorio de modelación en Excel. La evaluación es por casos, no por examen.</div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>15 / 19</span></div>
+  </div>
+</section>
+
+<!-- 16. ESTRATEGIAS METODOLÓGICAS -->
+<section class="slide" data-label="16 Estrategias metodológicas">
+  <div class="frame tinted">
+    <div class="runner"><span><span class="dot"></span>Sección 04 · Metodología</span><span>16 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Estrategias metodológicas</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Cómo aprendemos en este curso</div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:24px;margin-top:36px;align-items:stretch;">
+      <div class="card gold-accent"><span class="pill">01</span><h3 style="font-size:26px;">Exposición magistral</h3><p style="font-size:20px;">El profesor expone conceptos fundamentales y críticos para la estructuración de la financiación de proyectos.</p></div>
+      <div class="card gold-accent"><span class="pill">02</span><h3 style="font-size:26px;">Lecturas previas</h3><p style="font-size:20px;">Investigación y lecturas asignadas por el profesor sobre contenidos y herramientas necesarias para los resultados de aprendizaje.</p></div>
+      <div class="card gold-accent"><span class="pill">03</span><h3 style="font-size:26px;">Discusión sincrónica</h3><p style="font-size:20px;">Discusión guiada de lecturas en clase, acompañada por el profesor.</p></div>
+      <div class="card gold-accent"><span class="pill">04</span><h3 style="font-size:26px;">Laboratorio Excel</h3><p style="font-size:20px;">Prácticas dirigidas para la estructuración del modelo financiero en Excel — corazón del componente aplicado.</p></div>
+      <div class="card gold-accent"><span class="pill">05</span><h3 style="font-size:26px;">Talleres en equipo</h3><p style="font-size:20px;">Realización de talleres individuales y/o en equipo, con o sin acompañamiento del profesor.</p></div>
+      <div class="card gold-accent"><span class="pill">06</span><h3 style="font-size:26px;">Casos Harvard + proyecto final</h3><p style="font-size:20px;">Solución de casos Harvard. Proyecto final que demuestra dominio integral de los resultados de aprendizaje.</p></div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>16 / 19</span></div>
+  </div>
+</section>
+
+<!-- 17. EVALUACIÓN -->
+<section class="slide" data-label="17 Evaluación">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Sección 04 · Evaluación</span><span>17 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Criterios de evaluación académica</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Cuatro casos integradores · sin examen final</div>
+    <p class="t-body" style="font-size:22px;margin-top:18px;max-width:1700px;">La evaluación es <strong>100% por casos</strong>. Cada caso integra contenidos acumulativos de varias unidades y exige aplicar todos los resultados de aprendizaje. No hay exámenes parciales ni final tradicional.</p>
+    <div style="flex:1;display:grid;grid-template-columns:2fr 1fr;gap:48px;margin-top:36px;align-items:stretch;">
+      <table class="dt" style="height:fit-content;">
+        <thead><tr><th style="width:280px;">Estrategia evaluativa</th><th style="width:160px;">Unidades</th><th style="width:160px;">Ponderación</th><th>Resultados de aprendizaje</th></tr></thead>
+        <tbody>
+          <tr><th>Solución de Caso I</th><td>Unidad 1</td><td><strong style="color:var(--accent);">25%</strong></td><td>RA1 – RA6</td></tr>
+          <tr><th>Solución de Caso II</th><td>Unidades 1–3</td><td><strong style="color:var(--accent);">25%</strong></td><td>RA1 – RA6</td></tr>
+          <tr><th>Solución de Caso III</th><td>Unidades 1–4</td><td><strong style="color:var(--accent);">25%</strong></td><td>RA1 – RA6</td></tr>
+          <tr><th>Solución de Caso IV</th><td>Unidades 1–5</td><td><strong style="color:var(--accent);">25%</strong></td><td>RA1 – RA6</td></tr>
+          <tr><th style="background:var(--rb-700);color:#fff;">Total</th><td style="background:var(--rb-700);color:#fff;">—</td><td style="background:var(--rb-700);color:#fff;"><strong>100%</strong></td><td style="background:var(--rb-700);color:#fff;">RA1 – RA6</td></tr>
+        </tbody>
+      </table>
+      <div class="card dark" style="align-self:center;">
+        <span class="pill" style="background:rgba(255,255,255,.10);color:#C2D2E6;">Lógica de la evaluación</span>
+        <h3 style="font-size:28px;color:#fff;">Acumulativa por diseño</h3>
+        <p style="color:#C2D2E6;font-size:20px;">Cada caso se construye sobre el anterior. El Caso IV exige el modelo financiero completo, identificación de riesgos y selección de instrumentos — es la prueba integral del semestre.</p>
+        <p style="color:#C2D2E6;font-size:20px;"><strong style="color:#fff;">No es memorización.</strong> Es resolver un problema real con herramientas reales.</p>
+      </div>
+    </div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>17 / 19</span></div>
+  </div>
+</section>
+
+<!-- 18. RECURSOS Y BIBLIOGRAFÍA -->
+<section class="slide" data-label="18 Recursos y bibliografía">
+  <div class="frame">
+    <div class="runner"><span><span class="dot"></span>Recursos · Bibliografía</span><span>18 / 19</span></div>
+    <div class="t-eyebrow" style="margin-top:24px;">Recursos y bibliografía</div>
+    <div class="t-h1" style="margin-top:14px;max-width:1600px;">Lo que vamos a leer y a usar</div>
+    <div style="flex:1;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px;margin-top:36px;align-items:stretch;">
+      <div class="card tinted gold-accent">
+        <span class="pill">Bibliografía base</span>
+        <h3 style="font-size:26px;">Tres libros de referencia</h3>
+        <ul style="font-size:19px;">
+          <li><strong>Gatti, S.</strong> <em>Project Finance in Theory and Practice.</em> Elsevier · 2.ª ed. · 2012.</li>
+          <li><strong>Finnerty, J. D.</strong> <em>Project Financing: Asset-Based Financial Engineering.</em> Wiley · 3.ª ed. · 2013.</li>
+          <li><strong>Bodmer, E.</strong> <em>Corporate and Project Finance Modeling.</em> Wiley Finance · 2015.</li>
+          <li><strong>Weber, Staub-Bisang &amp; Alfen.</strong> <em>Infrastructure as an Asset Class.</em> Wiley · 2.ª ed. · 2016.</li>
+        </ul>
+      </div>
+      <div class="card tinted">
+        <span class="pill">Recursos tecnológicos</span>
+        <h3 style="font-size:26px;">Plataformas y herramientas</h3>
+        <ul style="font-size:19px;">
+          <li><strong>Microsoft Excel</strong> — modelación financiera.</li>
+          <li><strong>Bloomberg</strong> — datos de mercado y deals.</li>
+          <li><strong>BVC</strong> · pantallas de la Bolsa de Valores de Colombia.</li>
+          <li>Microsoft Teams · EAFIT Interactiva.</li>
+          <li>Laboratorio Financiero EAFIT.</li>
+        </ul>
+      </div>
+      <div class="card dark">
+        <span class="pill" style="background:rgba(255,255,255,.10);color:#C2D2E6;">Casos y sitios web</span>
+        <h3 style="font-size:26px;color:#fff;">Material aplicado</h3>
+        <ul style="color:#C2D2E6;font-size:19px;">
+          <li><strong style="color:#fff;">Casos Harvard</strong> · asignados en cronograma.</li>
+          <li>BID · <em>APP en Colombia: Directrices.</em></li>
+          <li>Navigator · <em>Cash Sweep Analysis.</em></li>
+          <li><strong style="color:#fff;">IJGlobal</strong> — Project Finance &amp; Infrastructure Journal.</li>
+          <li>Benjamin Esty · Harvard <em>Project Finance Portal</em>.</li>
+          <li>Stefano Gatti · SDA Bocconi.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cap" style="margin-top:18px;font-size:17px;">Bases de datos complementarias: Yahoo Finance · FRED Chicago · DANE · Banco de la República. Textos complementarios: González-Ruiz et al. (2014, 2018), Cooper &amp; Nyborg (2018), Jackowicz et al. (2017), De Marco et al. (2016), Crundwell (2008).</p>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT</span><span>18 / 19</span></div>
+  </div>
+</section>
+
+<!-- 19. CIERRE -->
+<section class="slide" data-label="19 Cierre">
+  <div class="frame dark">
+    <div class="runner"><span><span class="dot"></span>Cierre</span><span>19 / 19</span></div>
+    <div style="position:absolute;right:120px;top:160px;width:380px;height:380px;border:2px solid var(--accent);transform:rotate(45deg);opacity:.25;"></div>
+    <div style="position:absolute;right:200px;top:240px;width:220px;height:220px;border:2px solid var(--accent-soft);transform:rotate(45deg);opacity:.2;"></div>
+    <div class="t-eyebrow on-dark" style="margin-top:24px;color:var(--accent-soft);">Lo que llevarán al cierre del semestre</div>
+    <div class="t-h1" style="margin-top:14px;color:#fff;max-width:1500px;font-size:64px;">Tres entregables concretos que distinguen a un egresado del curso</div>
+    <div style="flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:64px;margin-top:48px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:28px;">
+        <div style="display:flex;gap:24px;align-items:flex-start;"><div style="font-family:'Fraunces',serif;font-size:54px;color:var(--accent);font-weight:500;line-height:1;min-width:70px;">01</div><div><div style="font-family:'Fraunces',serif;font-size:32px;color:#fff;font-weight:500;line-height:1.2;">Un modelo financiero completo en Excel</div><div style="font-size:20px;color:#9DB8D6;margin-top:8px;line-height:1.45;">Capaz de valorar un proyecto de infraestructura usando FCL@WACC, APV y FCA — con sensibilidades y escenarios.</div></div></div>
+        <div style="display:flex;gap:24px;align-items:flex-start;"><div style="font-family:'Fraunces',serif;font-size:54px;color:var(--accent);font-weight:500;line-height:1;min-width:70px;">02</div><div><div style="font-family:'Fraunces',serif;font-size:32px;color:#fff;font-weight:500;line-height:1.2;">Criterio para evaluar APP en Colombia</div><div style="font-size:20px;color:#9DB8D6;margin-top:8px;line-height:1.45;">Conocimiento del marco regulatorio, asignación de riesgos y buenas prácticas del ciclo completo de una APP.</div></div></div>
+        <div style="display:flex;gap:24px;align-items:flex-start;"><div style="font-family:'Fraunces',serif;font-size:54px;color:var(--accent);font-weight:500;line-height:1;min-width:70px;">03</div><div><div style="font-family:'Fraunces',serif;font-size:32px;color:#fff;font-weight:500;line-height:1.2;">Lenguaje técnico de la industria</div><div style="font-size:20px;color:#9DB8D6;margin-top:8px;line-height:1.45;">SPV, DSCR, LLCR, cash sweep, completion risk, IMG, peaje sombra. El vocabulario con el que se trabaja en banca de inversión, fondos de infraestructura y consultoría especializada.</div></div></div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border-left:4px solid var(--accent);padding:32px 36px;">
+        <div class="t-eyebrow" style="color:var(--accent-soft);">Información del curso</div>
+        <div style="font-family:'Fraunces',serif;font-size:26px;color:#fff;margin-top:14px;line-height:1.4;">Project Finance · FI</div>
+        <div style="font-size:18px;color:#9DB8D6;margin-top:4px;">Pregrado en Finanzas · 3 créditos · 48 horas</div>
+        <div style="font-family:'Fraunces',serif;font-size:26px;color:#fff;margin-top:24px;line-height:1.4;">Profesor</div>
+        <div style="font-size:18px;color:#9DB8D6;margin-top:4px;">Diego A. Restrepo-Tobón</div>
+        <div style="font-size:16px;color:#9DB8D6;margin-top:2px;">Escuela de Finanzas, Economía y Gobierno</div>
+        <div style="margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,.15);"><div class="t-eyebrow" style="color:var(--accent-soft);font-size:14px;">Prerrequisito</div><div style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#fff;margin-top:6px;">Finanzas Corporativas</div></div>
+      </div>
+    </div>
+    <div style="margin-top:32px;padding-top:28px;border-top:1px solid rgba(255,255,255,.18);margin-bottom:24px;"><div style="font-family:'Fraunces',serif;font-size:42px;color:#fff;font-weight:500;line-height:1.25;max-width:1500px;">"La infraestructura no se construye con discursos. <span style="color:var(--accent);">Se construye con modelos financieros bien hechos.</span>"</div></div>
+    <div class="foot"><span>Project Finance — Pregrado en Finanzas · EAFIT · 2026</span><span>19 / 19</span></div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  const stage = document.getElementById('stage');
+
+  function fitStage(){
+    const scale = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    stage.style.transform = `scale(${scale})`;
+  }
+  function show(i){
+    if(i<0) i=0;
+    if(i>=total) i=total-1;
+    current = i;
+    slides.forEach((s,idx)=>s.classList.toggle('active', idx===current));
+  }
+  document.getElementById('zoneLeft').addEventListener('click', ()=>show(current-1));
+  document.getElementById('zoneRight').addEventListener('click', ()=>show(current+1));
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowRight' || e.key===' ' || e.key==='PageDown'){ e.preventDefault(); show(current+1); }
+    else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); show(current-1); }
+    else if(e.key==='Home'){ e.preventDefault(); show(0); }
+    else if(e.key==='End'){ e.preventDefault(); show(total-1); }
+  });
+  window.addEventListener('resize', fitStage);
+  fitStage();
+  show(0);
+})();
+</script>
+</body>
+</html>
